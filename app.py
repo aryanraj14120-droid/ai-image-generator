@@ -3,9 +3,8 @@ import requests
 from PIL import Image
 from io import BytesIO
 import io
-import time
 
-# ---------------- CONFIG ----------------
+# ---------------- PAGE CONFIG ----------------
 st.set_page_config(
     page_title="AI Image Generator (Real AI)",
     page_icon="🤖",
@@ -21,9 +20,7 @@ prompt = st.text_input("Enter your prompt")
 # ---------------- FUNCTION ----------------
 def generate_image(prompt):
     try:
-        # simple prompt optimization (speed improve)
         short_prompt = prompt.split(",")[0]
-
         url = f"https://image.pollinations.ai/prompt/{short_prompt}"
         response = requests.get(url, timeout=60)
 
@@ -45,4 +42,22 @@ if st.button("Generate AI Image"):
 
         if img is None:
             st.error(
-                "AI model is loading or returned empty response.\n\n"
+                "AI model is loading or returned empty response.\n"
+                "Please wait 30–60 seconds and try again."
+            )
+        else:
+            st.image(img, caption="AI Generated Image 🎨", use_column_width=True)
+
+            # -------- DOWNLOAD BUTTON --------
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            byte_im = buf.getvalue()
+
+            st.download_button(
+                label="⬇️ Download Image",
+                data=byte_im,
+                file_name="ai_generated_image.png",
+                mime="image/png"
+            )
+
+            st.success("Image generated successfully!")
