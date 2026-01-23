@@ -1,17 +1,17 @@
 import streamlit as st
 import requests
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from io import BytesIO
 import io
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
-    page_title="AI Image Generator (Real AI)",
-    page_icon="🤖",
+    page_title="AzzuAi – Image Generator",
+    page_icon="✨",
     layout="centered"
 )
 
-st.title("🤖 AI Image Generator (Real AI – Free)")
+st.title("✨ AzzuAi – AI Image Generator (Free)")
 st.write("Describe image (e.g. realistic sunset, cinematic lighting)")
 
 # ---------------- INPUT ----------------
@@ -27,7 +27,26 @@ def generate_image(prompt):
         if response.status_code != 200 or not response.content:
             return None
 
-        return Image.open(BytesIO(response.content))
+        img = Image.open(BytesIO(response.content)).convert("RGB")
+
+        # -------- ADD AZZUAI BRANDING --------
+        draw = ImageDraw.Draw(img)
+        text = "AzzuAi"
+        width, height = img.size
+
+        try:
+            font = ImageFont.truetype("arial.ttf", 36)
+        except:
+            font = ImageFont.load_default()
+
+        text_width, text_height = draw.textsize(text, font=font)
+
+        x = width - text_width - 20
+        y = height - text_height - 20
+
+        draw.text((x, y), text, fill=(255, 255, 255), font=font)
+
+        return img
 
     except Exception:
         return None
@@ -46,7 +65,7 @@ if st.button("Generate AI Image"):
                 "Please wait 30–60 seconds and try again."
             )
         else:
-            st.image(img, caption="AI Generated Image 🎨", use_column_width=True)
+            st.image(img, caption="AI Generated Image ✨", use_column_width=True)
 
             # -------- DOWNLOAD BUTTON --------
             buf = io.BytesIO()
@@ -56,7 +75,7 @@ if st.button("Generate AI Image"):
             st.download_button(
                 label="⬇️ Download Image",
                 data=byte_im,
-                file_name="ai_generated_image.png",
+                file_name="AzzuAi_image.png",
                 mime="image/png"
             )
 
